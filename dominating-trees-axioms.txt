@@ -1,0 +1,180 @@
+SPD.spd_linear_random_tree_embedding {V : Type} [Fintype V] {h : ℕ} [DecidableEq V] (G : SPD.Graph V)
+  (hc : G.base.Connected) (H : G.Hierarchy h) : SPD.HasEmbedding G.d h h
+SPD.pathwidth_to_spd_depth {V : Type} [Fintype V] [DecidableEq V] (G : SPD.Graph V) {k : ℕ} (hw : G.PathwidthLE k) :
+  Nonempty (G.Hierarchy (k + 1))
+SPD.pathwidth_to_singleton_last {V : Type} [Fintype V] {k : ℕ} [DecidableEq V] (G : SPD.Graph V)
+  (hw : G.PathwidthLE k) : ∃ (H : G.Hierarchy (k + 1)), ∀ (x y : V), G.link (H.live k) x y → x = y
+SPD.Target.toGraph_d_eq {V : Type} (A : SPD.Target V) [DecidableEq A.N] : A.toGraph.d = A.d
+SPD.Graph.Hierarchy.finite_rounds {V : Type} [Fintype V] [DecidableEq V] {G : SPD.Graph V} {h : ℕ} (H : G.Hierarchy h) :
+  ∃ (S : Fin (h + 1) → Set V),
+    S 0 = Set.univ ∧ (∀ (i : Fin h), ∃ (L : G.Layer (S i.castSucc)), S i.succ = L.rest) ∧ S (Fin.last h) = ∅
+SPD.Graph.Hierarchy.finite_rounds_exact {V : Type} [Fintype V] [DecidableEq V] {G : SPD.Graph V} {h : ℕ}
+  (H : G.Hierarchy h) :
+  ∃ (S : Fin (h + 1) → Set V),
+    S 0 = Set.univ ∧
+      (∀ (i : Fin h), ∃ (L : G.Layer (S i.castSucc)), S i.succ = L.rest) ∧
+        S (Fin.last h) = ∅ ∧ ∀ (i : Fin (h + 1)), S i = H.live ↑i
+SPD.Graph.hierarchy_of_finite_rounds {V : Type} [Fintype V] [DecidableEq V] (G : SPD.Graph V) {h : ℕ}
+  (S : Fin (h + 1) → Set V) (first : S 0 = Set.univ)
+  (step : ∀ (i : Fin h), ∃ (L : G.Layer (S i.castSucc)), S i.succ = L.rest) (last : S (Fin.last h) = ∅) :
+  ∃ (H : G.Hierarchy h), ∀ (i : Fin (h + 1)), H.live ↑i = S i
+SPD.Bags.finite_iff {V : Type} {Adj : V → V → Prop} {k : ℕ} :
+  Nonempty (SPD.Bags V Adj k) ↔ ∃ (n : ℕ), Nonempty (SPD.Bags.Sequence V Adj k n)
+SPD.pathwidth_linear_random_tree_embedding {V : Type} [Fintype V] {k : ℕ} [DecidableEq V] (G : SPD.Graph V)
+  (hc : G.base.Connected) (hw : G.PathwidthLE k) : SPD.HasEmbedding G.d k (k + 1)
+def SPD.HasEmbedding : {V : Type} → [Fintype V] → (V → V → ℝ) → ℕ → ℕ → Prop :=
+fun {V : Type} [Fintype V] (ρ : V → V → ℝ) (k h : ℕ) =>
+  ∃ (p : SPD.Coin) (M : p.I → SPD.Model ρ Finset.univ k),
+    (∀ (i : p.I), 0 < p.p i) ∧
+      (∀ (i : p.I), Function.Injective (M i).term) ∧
+        (∀ (i : p.I) (x y : V), ρ x y ≤ (M i).cost x y) ∧
+          (∀ (i : p.I) (x y : V), ρ x y = 0 → (M i).cost x y = 0) ∧
+            ∀ (x y : V), (p.E fun (i : p.I) => (M i).cost x y) ≤ 950 * ↑h * ρ x y
+structure SPD.Model {V : Type} (ρ : V → V → ℝ) (U : Finset V) (k : ℕ) : Type 1
+number of parameters: 4
+fields:
+  SPD.Model.T : SPD.Target V
+  SPD.Model.term : V → self.T.N
+  SPD.Model.section_on : ∀ x ∈ U, self.T.label (self.term x) = x
+  SPD.Model.dominates : self.T.Dominates ρ
+  SPD.Model.bags : SPD.Bags self.T.N self.T.net.Adj k
+constructor:
+  SPD.Model.mk {V : Type} {ρ : V → V → ℝ} {U : Finset V} {k : ℕ} (T : SPD.Target V) (term : V → T.N)
+    (section_on : ∀ x ∈ U, T.label (term x) = x) (dominates : T.Dominates ρ) (bags : SPD.Bags T.N T.net.Adj k) :
+    SPD.Model ρ U k
+structure SPD.Target (V : Type) : Type 1
+number of parameters: 1
+fields:
+  SPD.Target.N : Type
+  SPD.Target.finite : Fintype self.N
+  SPD.Target.net : SimpleGraph self.N
+  SPD.Target.label : self.N → V
+  SPD.Target.d : self.N → self.N → ℝ
+  SPD.Target.tree : self.net.IsTree
+  SPD.Target.nn : ∀ (u v : self.N), 0 ≤ self.d u v
+  SPD.Target.refl : ∀ (u : self.N), self.d u u = 0
+  SPD.Target.symm : ∀ (u v : self.N), self.d u v = self.d v u
+  SPD.Target.tri : ∀ (u v w : self.N), self.d u w ≤ self.d u v + self.d v w
+  SPD.Target.attain : ∀ (u v : self.N), ∃ (p : self.net.Walk u v), SPD.routeLength self.d p = self.d u v
+constructor:
+  SPD.Target.mk {V : Type} (N : Type) [finite : Fintype N] (net : SimpleGraph N) (label : N → V) (d : N → N → ℝ)
+    (tree : net.IsTree) (nn : ∀ (u v : N), 0 ≤ d u v) (refl : ∀ (u : N), d u u = 0) (symm : ∀ (u v : N), d u v = d v u)
+    (tri : ∀ (u v w : N), d u w ≤ d u v + d v w)
+    (attain : ∀ (u v : N), ∃ (p : net.Walk u v), SPD.routeLength d p = d u v) : SPD.Target V
+'SPD.spd_linear_random_tree_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.pathwidth_to_spd_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.pathwidth_linear_random_tree_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.pathwidth_to_thin_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.pathwidth_to_singleton_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Graph.hierarchy_of_finite_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Schedule.embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Frame.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Target.shortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Graph.Hierarchy.depth_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Graph.empty_hierarchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Graph.eq_of_pathwidth_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Graph.trivial_hierarchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Graph.ofLengths_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Target.toGraph_d_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Graph.Hierarchy.finite_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Bags.finite_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Graph.Hierarchy.finite_rounds_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure SPD.Graph (V : Type) : Type
+number of parameters: 1
+fields:
+  SPD.Graph.base : SimpleGraph V
+  SPD.Graph.weight : Sym2 V → ℝ
+  SPD.Graph.weight_nonneg : ∀ (e : Sym2 V), 0 ≤ self.weight e
+constructor:
+  SPD.Graph.mk {V : Type} (base : SimpleGraph V) (weight : Sym2 V → ℝ) (weight_nonneg : ∀ (e : Sym2 V), 0 ≤ weight e) :
+    SPD.Graph V
+def SPD.Graph.cost : {V : Type} → (G : SPD.Graph V) → {x y : V} → G.base.Walk x y → ℝ :=
+fun {V : Type} (G : SPD.Graph V) {x y : V} (p : G.base.Walk x y) => (List.map G.weight p.edges).sum
+def SPD.Graph.inside : {V : Type} → (G : SPD.Graph V) → {x y : V} → Set V → G.base.Walk x y → Prop :=
+fun {V : Type} (G : SPD.Graph V) {x y : V} (S : Set V) (p : G.base.Walk x y) => ∀ v ∈ p.support, v ∈ S
+def SPD.Graph.link : {V : Type} → SPD.Graph V → Set V → V → V → Prop :=
+fun {V : Type} (G : SPD.Graph V) (S : Set V) (x y : V) => ∃ (p : G.base.Walk x y), G.inside S p
+def SPD.Graph.dist : {V : Type} → [Fintype V] → [DecidableEq V] → SPD.Graph V → Set V → V → V → ℝ :=
+fun {V : Type} [Fintype V] [DecidableEq V] (G : SPD.Graph V) (S : Set V) (x y : V) =>
+  if h : G.link S x y then G.cost ⋯.choose else 0
+def SPD.Graph.d : {V : Type} → [Fintype V] → [DecidableEq V] → SPD.Graph V → V → V → ℝ :=
+fun {V : Type} [Fintype V] [DecidableEq V] (G : SPD.Graph V) (x y : V) => G.dist Set.univ x y
+structure SPD.Graph.Spine {V : Type} (G : SPD.Graph V) : Type
+number of parameters: 2
+fields:
+  SPD.Graph.Spine.start : V
+  SPD.Graph.Spine.finish : V
+  SPD.Graph.Spine.walk : G.base.Walk self.start self.finish
+constructor:
+  SPD.Graph.Spine.mk {V : Type} {G : SPD.Graph V} (start finish : V) (walk : G.base.Walk start finish) : G.Spine
+def SPD.Graph.Spine.Valid : {V : Type} → [Fintype V] → [DecidableEq V] → {G : SPD.Graph V} → G.Spine → Set V → Prop :=
+fun {V : Type} [Fintype V] [DecidableEq V] {G : SPD.Graph V} (p : G.Spine) (S : Set V) =>
+  G.inside S p.walk ∧ p.walk.IsPath ∧ G.cost p.walk = G.dist S p.start p.finish
+structure SPD.Graph.Layer {V : Type} [Fintype V] [DecidableEq V] (G : SPD.Graph V) (S : Set V) : Type
+number of parameters: 5
+fields:
+  SPD.Graph.Layer.pick : V → G.Spine
+  SPD.Graph.Layer.valid : ∀ x ∈ S, (self.pick x).Valid S
+  SPD.Graph.Layer.rooted : ∀ x ∈ S, G.link S x (self.pick x).start
+  SPD.Graph.Layer.consistent : ∀ {x y : V}, G.link S x y → self.pick x = self.pick y
+constructor:
+  SPD.Graph.Layer.mk {V : Type} [Fintype V] [DecidableEq V] {G : SPD.Graph V} {S : Set V} (pick : V → G.Spine)
+    (valid : ∀ x ∈ S, (pick x).Valid S) (rooted : ∀ x ∈ S, G.link S x (pick x).start)
+    (consistent : ∀ {x y : V}, G.link S x y → pick x = pick y) : G.Layer S
+def SPD.Graph.Layer.rest : {V : Type} →
+  [inst : Fintype V] → [inst_1 : DecidableEq V] → {G : SPD.Graph V} → {S : Set V} → G.Layer S → Set V :=
+fun {V : Type} [Fintype V] [DecidableEq V] {G : SPD.Graph V} {S : Set V} (L : G.Layer S) =>
+  {x : V | x ∈ S ∧ x ∉ (L.pick x).walk.support}
+structure SPD.Graph.Hierarchy {V : Type} [Fintype V] [DecidableEq V] (G : SPD.Graph V) (h : ℕ) : Type
+number of parameters: 5
+fields:
+  SPD.Graph.Hierarchy.live : ℕ → Set V
+  SPD.Graph.Hierarchy.layer : (a : ℕ) → G.Layer (self.live a)
+  SPD.Graph.Hierarchy.first : self.live 0 = Set.univ
+  SPD.Graph.Hierarchy.step : ∀ (a : ℕ), self.live (a + 1) = (self.layer a).rest
+  SPD.Graph.Hierarchy.last : self.live h = ∅
+constructor:
+  SPD.Graph.Hierarchy.mk {V : Type} [Fintype V] [DecidableEq V] {G : SPD.Graph V} {h : ℕ} (live : ℕ → Set V)
+    (layer : (a : ℕ) → G.Layer (live a)) (first : live 0 = Set.univ) (step : ∀ (a : ℕ), live (a + 1) = (layer a).rest)
+    (last : live h = ∅) : G.Hierarchy h
+def SPD.Graph.PathwidthLE : {V : Type} → SPD.Graph V → ℕ → Prop :=
+fun {V : Type} (G : SPD.Graph V) (k : ℕ) => Nonempty (SPD.Bags V G.base.Adj k)
+structure SPD.Bags (V : Type) (Adj : V → V → Prop) (k : ℕ) : Type
+number of parameters: 3
+fields:
+  SPD.Bags.bag : ℕ → Finset V
+  SPD.Bags.finite : ∃ (n : ℕ), ∀ (i : ℕ), n ≤ i → self.bag i = ∅
+  SPD.Bags.cover : ∀ (x : V), ∃ (i : ℕ), x ∈ self.bag i
+  SPD.Bags.edge : ∀ {x y : V}, Adj x y → ∃ (i : ℕ), x ∈ self.bag i ∧ y ∈ self.bag i
+  SPD.Bags.interval : ∀ {x : V} {i j t : ℕ}, i ≤ j → j ≤ t → x ∈ self.bag i → x ∈ self.bag t → x ∈ self.bag j
+  SPD.Bags.size : ∀ (i : ℕ), (self.bag i).card ≤ k + 1
+constructor:
+  SPD.Bags.mk {V : Type} {Adj : V → V → Prop} {k : ℕ} (bag : ℕ → Finset V)
+    (finite : ∃ (n : ℕ), ∀ (i : ℕ), n ≤ i → bag i = ∅) (cover : ∀ (x : V), ∃ (i : ℕ), x ∈ bag i)
+    (edge : ∀ {x y : V}, Adj x y → ∃ (i : ℕ), x ∈ bag i ∧ y ∈ bag i)
+    (interval : ∀ {x : V} {i j t : ℕ}, i ≤ j → j ≤ t → x ∈ bag i → x ∈ bag t → x ∈ bag j)
+    (size : ∀ (i : ℕ), (bag i).card ≤ k + 1) : SPD.Bags V Adj k
+structure SPD.Coin : Type 1
+number of parameters: 0
+fields:
+  SPD.Coin.I : Type
+  SPD.Coin.fin : Fintype self.I
+  SPD.Coin.p : self.I → ℝ
+  SPD.Coin.nn : ∀ (i : self.I), 0 ≤ self.p i
+  SPD.Coin.total : ∑ i : self.I, self.p i = 1
+constructor:
+  SPD.Coin.mk (I : Type) [fin : Fintype I] (p : I → ℝ) (nn : ∀ (i : I), 0 ≤ p i) (total : ∑ i : I, p i = 1) : SPD.Coin
+def SPD.Coin.E : (c : SPD.Coin) → (c.I → ℝ) → ℝ :=
+fun (c : SPD.Coin) (f : c.I → ℝ) => ∑ i : c.I, c.p i * f i
+def SPD.Model.cost : {V : Type} → {ρ : V → V → ℝ} → {U : Finset V} → {k : ℕ} → SPD.Model ρ U k → V → V → ℝ :=
+fun {V : Type} {ρ : V → V → ℝ} {U : Finset V} {k : ℕ} (M : SPD.Model ρ U k) (x y : V) => M.T.d (M.term x) (M.term y)
+def SPD.Target.Dominates : {V : Type} → SPD.Target V → (V → V → ℝ) → Prop :=
+fun {V : Type} (A : SPD.Target V) (ρ : V → V → ℝ) => ∀ (u v : A.N), ρ (A.label u) (A.label v) ≤ A.d u v
+def SPD.Target.toGraph : {V : Type} → (A : SPD.Target V) → SPD.Graph A.N :=
+fun {V : Type} (A : SPD.Target V) => { base := A.net, weight := Sym2.lift ⟨A.d, ⋯⟩, weight_nonneg := ⋯ }
+SPD.Graph.attain {V : Type} [Fintype V] [DecidableEq V] (G : SPD.Graph V) {x y : V} {S : Set V} (h : G.link S x y) :
+  ∃ (p : G.base.Walk x y), G.inside S p ∧ p.IsPath ∧ G.cost p = G.dist S x y
+SPD.Graph.dist_le_cost {V : Type} [Fintype V] [DecidableEq V] (G : SPD.Graph V) {x y : V} {S : Set V}
+  {p : G.base.Walk x y} (hp : G.inside S p) : G.dist S x y ≤ G.cost p
+'SPD.Graph.attain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPD.Graph.dist_le_cost' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,150 @@
+{
+  "bytes": 75950048,
+  "check_command": [
+    "lake",
+    "env",
+    "leanchecker",
+    "--from-export",
+    "..\\..\\tmp\\verify_SPD\\SPD.ndjson"
+  ],
+  "checkers": {
+    "lean4lean": {
+      "command": [
+        "lean4lean",
+        "--import",
+        "--verbose",
+        "SPD.ndjson"
+      ],
+      "executable_sha256": "4f6c7716d605c6a23fd6f840fb82e9b0924c9602b2387de512ba62ebd278f9c9",
+      "exit_code": 0,
+      "result": "checked 14662 declarations"
+    },
+    "nanoda": {
+      "command": [
+        "nanoda_bin",
+        "nanoda.json"
+      ],
+      "executable_sha256": "69705c25d2c982183b886c23d645730f9268a28acdabfc56207d509555f1f32e",
+      "exit_code": 0,
+      "result": "Checked 15713 declarations with no errors"
+    }
+  },
+  "declarations": {
+    "axiom": 3,
+    "def": 4246,
+    "inductive": 488,
+    "opaque": 2,
+    "quot": 4,
+    "thm": 9922
+  },
+  "exit_code": 0,
+  "explicit_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "export_command": [
+    "lake",
+    "env",
+    "leanexport",
+    "SPD",
+    "--",
+    "SPD.spd_linear_random_tree_embedding",
+    "SPD.pathwidth_to_spd_depth",
+    "SPD.pathwidth_linear_random_tree_embedding",
+    "SPD.pathwidth_to_thin_schedule",
+    "SPD.pathwidth_to_singleton_last",
+    "SPD.Graph.hierarchy_of_finite_rounds",
+    "SPD.Schedule.embedding",
+    "SPD.Frame.solve",
+    "SPD.Target.shortest",
+    "SPD.Graph.Hierarchy.depth_pos",
+    "SPD.Graph.empty_hierarchy",
+    "SPD.Graph.eq_of_pathwidth_zero",
+    "SPD.Graph.trivial_hierarchy",
+    "SPD.Graph.ofLengths_edge",
+    "SPD.Target.toGraph_d_eq",
+    "SPD.Graph.Hierarchy.finite_rounds",
+    "SPD.Bags.finite_iff",
+    "SPD.Graph.Hierarchy.finite_rounds_exact",
+    "SPD.Graph.attain",
+    "SPD.Graph.dist_le_cost"
+  ],
+  "export_metadata": {
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean": {
+      "githash": "6be762c4573d467cf3159beda61a8e74cc269a36",
+      "version": "4.37.1"
+    }
+  },
+  "export_records": 1439566,
+  "inductive_members": {
+    "ctors": 558,
+    "recs": 490,
+    "types": 488
+  },
+  "kernel_output": "Lean default kernel accepts the solution",
+  "lean4lean_declarations": 14662,
+  "lean4lean_events": {
+    "axiomDecl": 3,
+    "defnDecl": 4246,
+    "inductDecl": 488,
+    "opaqueDecl": 2,
+    "quotDecl": 1,
+    "thmDecl": 9922
+  },
+  "nanoda_declarations": 15713,
+  "nanoda_options": {
+    "export_file_path": "SPD.ndjson",
+    "nat_extension": true,
+    "num_threads": 1,
+    "permitted_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "pp_declars": [],
+    "pp_to_stdout": true,
+    "print_success_message": true,
+    "stack_size_bytes": 67108864,
+    "string_extension": true,
+    "unpermitted_axiom_hard_error": true,
+    "unsafe_permit_all_axioms": false
+  },
+  "quotient_primitives": [
+    "Quot",
+    "Quot.ind",
+    "Quot.lift",
+    "Quot.mk"
+  ],
+  "reused": false,
+  "sha256": "a677ca298b92f82b3a1d1e4452e38ef31a034e4ff51109b27a6378d63c09156e",
+  "verified_roots": [
+    "SPD.Bags.finite_iff",
+    "SPD.Frame.solve",
+    "SPD.Graph.Hierarchy.depth_pos",
+    "SPD.Graph.Hierarchy.finite_rounds",
+    "SPD.Graph.Hierarchy.finite_rounds_exact",
+    "SPD.Graph.attain",
+    "SPD.Graph.dist_le_cost",
+    "SPD.Graph.empty_hierarchy",
+    "SPD.Graph.eq_of_pathwidth_zero",
+    "SPD.Graph.hierarchy_of_finite_rounds",
+    "SPD.Graph.ofLengths_edge",
+    "SPD.Graph.trivial_hierarchy",
+    "SPD.Schedule.embedding",
+    "SPD.Target.shortest",
+    "SPD.Target.toGraph_d_eq",
+    "SPD.pathwidth_linear_random_tree_embedding",
+    "SPD.pathwidth_to_singleton_last",
+    "SPD.pathwidth_to_spd_depth",
+    "SPD.pathwidth_to_thin_schedule",
+    "SPD.spd_linear_random_tree_embedding"
+  ]
+}

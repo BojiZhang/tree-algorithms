@@ -1,0 +1,665 @@
+GST.Expr.marginal_iff_visits {ι : Type} {e : GST.Expr ι} {d : GST.Law e.Word} :
+  e.Marginal d ↔ ∀ (n : e.Node), d.prob (e.visit n) = e.visitProb n
+GST.Expr.conditional_mean_of_visits {ι : Type} {e : GST.Expr ι} {d : GST.Law e.Word}
+  (h : ∀ (n : e.Node), d.prob (e.visit n) = e.visitProb n) (he : e.Valid) (n : e.Node) (i : ι) :
+  0 < d.prob (e.visit n) ∧
+    (d.expect fun (w : e.Word) => e.subcount n i w * GST.ev (e.visit n w)) / d.prob (e.visit n) = e.submean n i ∧
+      0 ≤ e.submean n i ∧ e.submean n i ≤ 1
+GST.Expr.visitedLeaves_injective {ι : Type} (e : GST.Expr ι) : Function.Injective e.visitedLeaves
+GST.series_choice_marked_leaf_hitting_exact {ι : Type} [Fintype ι] [Nonempty ι] (e : GST.Expr ι) (he : e.Valid)
+  (α : ι → ℝ) (ha : ∀ (i : ι), 0 < α i) (hw : 0 < e.mass α) :
+  ∃ (d : GST.Law e.Word),
+    (∀ (n : e.Node), d.prob (e.visit n) = e.visitProb n) ∧
+      (∀ (i : ι), 0 < e.shares α i → e.mean i / (34 * (1 + GST.logTwo (1 / e.shares α i))) ≤ d.expect (e.hit i)) ∧
+        e.mass α / (34 * (1 + GST.entropy (e.shares α))) ≤ ∑ i : ι, α i * d.expect (e.hit i) ∧
+          e.mass α / (34 * (1 + GST.logTwo ↑(Fintype.card ι))) ≤ ∑ i : ι, α i * d.expect (e.hit i)
+GST.series_choice_simultaneous_exact {ι : Type} [Fintype ι] [Nonempty ι] (e : GST.Expr ι) (he : e.Valid) :
+  ∃ (d : GST.Law e.Word),
+    (∀ (n : e.Node), d.prob (e.visit n) = e.visitProb n) ∧
+      ∀ (i : ι), e.mean i / (34 * (1 + GST.logTwo ↑(Fintype.card ι))) ≤ d.expect (e.hit i)
+GST.GraphTree.lpOpt_attained {V ι : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) {groups : ι → V → Prop} [Fintype V]
+  (w : ↑G.edgeSet → ℝ) (hg : ∀ (i : ι), ∃ (v : V), groups i v) :
+  ∃ (x : ↑G.edgeSet → ℝ) (f : ι → V → ℝ),
+    GST.GraphTree.EdgeFeasible h o groups x f ∧ ∑ e : ↑G.edgeSet, w e * x e = GST.GraphTree.lpOpt h o w groups
+GST.GraphTree.integralOpt_attained {V ι : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) {groups : ι → V → Prop}
+  [Fintype V] (w : ↑G.edgeSet → ℝ) (hg : ∀ (i : ι), ∃ (v : V), groups i v) :
+  ∃ (A : V → Prop),
+    GST.GraphTree.IsCover G o groups A ∧ GST.GraphTree.coverCost w A = GST.GraphTree.integralOpt G o w groups
+GST.group_steiner_graph_cover_from_lp_optimum {V ι : Type} [Fintype V] [Fintype ι] [Nonempty ι] {G : SimpleGraph V}
+  (h : G.IsTree) (o : V) {groups : ι → V → Prop} {w : ↑G.edgeSet → ℝ} (hg : ∀ (i : ι), ∃ (v : V), groups i v)
+  (hw : ∀ (e : ↑G.edgeSet), 0 ≤ w e) :
+  ∃ (A : V → Prop),
+    GST.GraphTree.IsCover G o groups A ∧
+      GST.GraphTree.coverCost w A ≤
+          34 * (1 + GST.logTwo ↑(Fintype.card ι)) * GST.harmonic (Fintype.card ι) * GST.GraphTree.lpOpt h o w groups ∧
+        GST.GraphTree.coverCost w A ≤ 34 * (1 + GST.logTwo ↑(Fintype.card ι)) ^ 2 * GST.GraphTree.lpOpt h o w groups
+GST.group_steiner_graph_integrality_gap {V ι : Type} [Fintype V] [Fintype ι] [Nonempty ι] {G : SimpleGraph V}
+  (h : G.IsTree) (o : V) {groups : ι → V → Prop} {w : ↑G.edgeSet → ℝ} (hg : ∀ (i : ι), ∃ (v : V), groups i v)
+  (hw : ∀ (e : ↑G.edgeSet), 0 ≤ w e) :
+  0 ≤ GST.GraphTree.lpOpt h o w groups ∧
+    GST.GraphTree.lpOpt h o w groups ≤ GST.GraphTree.integralOpt G o w groups ∧
+      GST.GraphTree.integralOpt G o w groups ≤
+          34 * (1 + GST.logTwo ↑(Fintype.card ι)) ^ 2 * GST.GraphTree.lpOpt h o w groups ∧
+        (0 < GST.GraphTree.lpOpt h o w groups →
+          GST.GraphTree.integralOpt G o w groups / GST.GraphTree.lpOpt h o w groups ≤
+            34 * (1 + GST.logTwo ↑(Fintype.card ι)) ^ 2)
+GST.series_choice_marked_leaf_hitting {ι : Type} [Fintype ι] (e : GST.Expr ι) (he : e.Valid) (α : ι → ℝ)
+  (ha : ∀ (i : ι), 0 < α i) (hw : 0 < e.mass α) :
+  ∃ (d : GST.Law e.Word),
+    e.Marginal d ∧ e.mass α / (34 * (1 + GST.entropy (e.shares α))) ≤ ∑ i : ι, α i * d.expect (e.hit i)
+GST.series_choice_marked_leaf_hitting_joint {ι : Type} [Fintype ι] (e : GST.Expr ι) (he : e.Valid) (α : ι → ℝ)
+  (ha : ∀ (i : ι), 0 < α i) (hw : 0 < e.mass α) :
+  ∃ (d : GST.Law e.Word),
+    e.Marginal d ∧
+      (∀ (n : e.Node), d.prob (e.visit n) = e.visitProb n) ∧
+        (∀ (i : ι), d.expect (e.count i) = e.mean i) ∧
+          (∀ (i : ι), e.mean i / (34 * (1 - GST.logTwo (e.shares α i))) ≤ d.expect (e.hit i)) ∧
+            e.mass α / (34 * (1 + GST.entropy (e.shares α))) ≤ ∑ i : ι, α i * d.expect (e.hit i)
+GST.series_choice_marked_leaf_hitting_card {ι : Type} [Fintype ι] (e : GST.Expr ι) (he : e.Valid) (α : ι → ℝ)
+  (ha : ∀ (i : ι), 0 < α i) (hw : 0 < e.mass α) :
+  ∃ (d : GST.Law e.Word),
+    e.Marginal d ∧ e.mass α / (34 * (1 + GST.logTwo ↑(Fintype.card ι))) ≤ ∑ i : ι, α i * d.expect (e.hit i)
+GST.series_choice_simultaneous {ι : Type} [Fintype ι] (e : GST.Expr ι) (he : e.Valid) :
+  ∃ (d : GST.Law e.Word),
+    e.Marginal d ∧ ∀ (i : ι), e.mean i / (34 * (1 + GST.logTwo ↑(Fintype.card ι))) ≤ d.expect (e.hit i)
+GST.Expr.Marginal.conditional_mean {ι : Type} {e : GST.Expr ι} {d : GST.Law e.Word} (hd : e.Marginal d) (he : e.Valid)
+  (n : e.Node) (i : ι) :
+  0 < d.prob (e.visit n) ∧
+    (d.expect fun (w : e.Word) => e.subcount n i w * GST.ev (e.visit n w)) / d.prob (e.visit n) = e.submean n i ∧
+      0 ≤ e.submean n i ∧ e.submean n i ≤ 1
+GST.group_steiner_simultaneous_hits {ι : Type} [Fintype ι] [Nonempty ι] {T : GST.Tree} {G : ι → T.Vert → Prop}
+  {x : T.Vert → ℝ} {f : ι → T.Vert → ℝ} (hf : T.Feasible G x f) :
+  ∃ (d : GST.Law T.Subtree), T.Simultaneous G x (34 * (1 + GST.logTwo ↑(Fintype.card ι))) d
+GST.group_steiner_arbitrary_tree_flow_lp_gap {ι : Type} [Fintype ι] [Nonempty ι] {T : GST.Tree} {G : ι → T.Vert → Prop}
+  {x w : T.Vert → ℝ} {f : ι → T.Vert → ℝ} (hf : T.Feasible G x f) (hw : ∀ (v : T.Vert), 0 ≤ w v) (ho : w T.root = 0) :
+  ∃ (A : T.Vert → Prop),
+    T.Covers A G ∧
+      T.cost w A ≤ 34 * (1 + GST.logTwo ↑(Fintype.card ι)) * GST.harmonic (Fintype.card ι) * T.lpCost w x ∧
+        T.cost w A ≤ 34 * (1 + GST.logTwo ↑(Fintype.card ι)) ^ 2 * T.lpCost w x
+GST.group_steiner_integrality_gap {ι : Type} [Fintype ι] [Nonempty ι] {T : GST.Tree} {G : ι → T.Vert → Prop}
+  {w : T.Vert → ℝ} (hG : ∀ (i : ι), ∃ (v : T.Vert), G i v) (hw : ∀ (v : T.Vert), 0 ≤ w v) (ho : w T.root = 0) :
+  0 ≤ T.lpOpt w G ∧
+    T.lpOpt w G ≤ T.integralOpt w G ∧
+      T.integralOpt w G ≤ 34 * (1 + GST.logTwo ↑(Fintype.card ι)) ^ 2 * T.lpOpt w G ∧
+        (0 < T.lpOpt w G → T.integralOpt w G / T.lpOpt w G ≤ 34 * (1 + GST.logTwo ↑(Fintype.card ι)) ^ 2)
+GST.group_steiner_labelled_simultaneous_hits {ι : Type} [Fintype ι] [Nonempty ι] {V : Type} [Fintype V]
+  {A : GST.RootedOrder V} {G : ι → V → Prop} {x : V → ℝ} {f : ι → V → ℝ} (hf : A.Feasible G x f) :
+  ∃ (d : GST.Law A.Subtree),
+    (∀ (v : V), (d.expect fun (S : A.Subtree) => GST.Tree.event (↑S v)) = A.pathMin x v) ∧
+      ∀ (i : ι),
+        1 / (34 * (1 + GST.logTwo ↑(Fintype.card ι))) ≤
+          d.expect fun (S : A.Subtree) => GST.Tree.event (∃ (v : V), ↑S v ∧ G i v)
+GST.group_steiner_labelled_flow_lp_gap {ι : Type} [Fintype ι] [Nonempty ι] {V : Type} [Fintype V]
+  {A : GST.RootedOrder V} {G : ι → V → Prop} {x w : V → ℝ} {f : ι → V → ℝ} (hf : A.Feasible G x f)
+  (hw : ∀ (v : V), 0 ≤ w v) (ho : w A.root = 0) :
+  ∃ (S : V → Prop),
+    A.Rooted S ∧
+      (∀ (i : ι), ∃ (v : V), S v ∧ G i v) ∧
+        (∑ v : V, if S v then w v else 0) ≤
+            34 * (1 + GST.logTwo ↑(Fintype.card ι)) * GST.harmonic (Fintype.card ι) * ∑ v : V, w v * x v ∧
+          (∑ v : V, if S v then w v else 0) ≤ 34 * (1 + GST.logTwo ↑(Fintype.card ι)) ^ 2 * ∑ v : V, w v * x v
+GST.GraphTree.feasible_iff {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) [Fintype V] {ι : Type}
+  (groups : ι → V → Prop) (x : ↑G.edgeSet → ℝ) (f : ι → V → ℝ) :
+  GST.GraphTree.EdgeFeasible h o groups x f ↔
+    (GST.GraphTree.order h o).Feasible groups (GST.GraphTree.liftEdge h o 1 x) f
+GST.group_steiner_graph_simultaneous_hits {V ι : Type} [Fintype V] [Fintype ι] [Nonempty ι] {G : SimpleGraph V}
+  (h : G.IsTree) (o : V) {groups : ι → V → Prop} {x : ↑G.edgeSet → ℝ} {f : ι → V → ℝ}
+  (hf : GST.GraphTree.EdgeFeasible h o groups x f) :
+  ∃ (d : GST.Law { A : V → Prop // A o ∧ (SimpleGraph.induce {v : V | A v} G).Connected }),
+    (∀ (v : V),
+        (d.expect fun (A : { A : V → Prop // A o ∧ (SimpleGraph.induce {v : V | A v} G).Connected }) =>
+            GST.Tree.event (↑A v)) =
+          (GST.GraphTree.order h o).pathMin (GST.GraphTree.liftEdge h o 1 x) v) ∧
+      (∀ (e : ↑G.edgeSet),
+          (d.expect fun (A : { A : V → Prop // A o ∧ (SimpleGraph.induce {v : V | A v} G).Connected }) =>
+              GST.Tree.event (∀ z ∈ ↑e, ↑A z)) =
+            (GST.GraphTree.order h o).pathMin (GST.GraphTree.liftEdge h o 1 x) ↑((GST.GraphTree.incoming h o).symm e)) ∧
+        ∀ (i : ι),
+          1 / (34 * (1 + GST.logTwo ↑(Fintype.card ι))) ≤
+            d.expect fun (A : { A : V → Prop // A o ∧ (SimpleGraph.induce {v : V | A v} G).Connected }) =>
+              GST.Tree.event (∃ (v : V), ↑A v ∧ groups i v)
+GST.group_steiner_graph_flow_lp_gap {V ι : Type} [Fintype V] [Fintype ι] [Nonempty ι] {G : SimpleGraph V} (h : G.IsTree)
+  (o : V) {groups : ι → V → Prop} {x w : ↑G.edgeSet → ℝ} {f : ι → V → ℝ}
+  (hf : GST.GraphTree.EdgeFeasible h o groups x f) (hw : ∀ (e : ↑G.edgeSet), 0 ≤ w e) :
+  ∃ (A : V → Prop),
+    A o ∧
+      (SimpleGraph.induce {v : V | A v} G).Connected ∧
+        (∀ (i : ι), ∃ (v : V), A v ∧ groups i v) ∧
+          (∑ e : ↑G.edgeSet, if ∀ z ∈ ↑e, A z then w e else 0) ≤
+              34 * (1 + GST.logTwo ↑(Fintype.card ι)) * GST.harmonic (Fintype.card ι) * ∑ e : ↑G.edgeSet, w e * x e ∧
+            (∑ e : ↑G.edgeSet, if ∀ z ∈ ↑e, A z then w e else 0) ≤
+              34 * (1 + GST.logTwo ↑(Fintype.card ι)) ^ 2 * ∑ e : ↑G.edgeSet, w e * x e
+def GST.Expr.Valid : {ι : Type} → GST.Expr ι → Prop :=
+fun {ι : Type} (x : GST.Expr ι) => GST.Expr.brecOn x GST.Expr.Valid._f
+def GST.Expr.Marginal : {ι : Type} → (e : GST.Expr ι) → GST.Law e.Word → Prop :=
+fun {ι : Type} (e : GST.Expr ι) (d : GST.Law e.Word) => ∀ (c : e.Cost), d.expect (e.realized c) = e.predicted c
+structure GST.Tree.Feasible {ι : Type} (T : GST.Tree) (G : ι → T.Vert → Prop) (x : T.Vert → ℝ) (f : ι → T.Vert → ℝ) :
+  Prop
+number of parameters: 5
+fields:
+  GST.Tree.Feasible.root : x T.root = 1
+  GST.Tree.Feasible.range : ∀ (v : T.Vert), 0 ≤ x v ∧ x v ≤ 1
+  GST.Tree.Feasible.nonneg : ∀ (i : ι) (v : T.Vert), 0 ≤ f i v
+  GST.Tree.Feasible.support : ∀ (i : ι) (v : T.Vert), 0 < f i v → G i v
+  GST.Tree.Feasible.unit : ∀ (i : ι), ∑ v : T.Vert, f i v = 1
+  GST.Tree.Feasible.capacity : ∀ (i : ι) (v : T.Vert), T.load (f i) v ≤ x v
+constructor:
+  GST.Tree.Feasible.mk {ι : Type} {T : GST.Tree} {G : ι → T.Vert → Prop} {x : T.Vert → ℝ} {f : ι → T.Vert → ℝ}
+    (root : x T.root = 1) (range : ∀ (v : T.Vert), 0 ≤ x v ∧ x v ≤ 1) (nonneg : ∀ (i : ι) (v : T.Vert), 0 ≤ f i v)
+    (support : ∀ (i : ι) (v : T.Vert), 0 < f i v → G i v) (unit : ∀ (i : ι), ∑ v : T.Vert, f i v = 1)
+    (capacity : ∀ (i : ι) (v : T.Vert), T.load (f i) v ≤ x v) : T.Feasible G x f
+def GST.Tree.Covers : {ι : Type} → (T : GST.Tree) → (T.Vert → Prop) → (ι → T.Vert → Prop) → Prop :=
+fun {ι : Type} (T : GST.Tree) (A : T.Vert → Prop) (G : ι → T.Vert → Prop) => T.Rooted A ∧ ∀ (i : ι), T.Hits A (G i)
+def GST.Tree.Simultaneous : {ι : Type} →
+  (T : GST.Tree) → (ι → T.Vert → Prop) → (T.Vert → ℝ) → ℝ → GST.Law T.Subtree → Prop :=
+fun {ι : Type} (T : GST.Tree) (G : ι → T.Vert → Prop) (x : T.Vert → ℝ) (B : ℝ) (d : GST.Law T.Subtree) =>
+  (∀ (v : T.Vert), (d.expect fun (A : T.Subtree) => GST.Tree.event (↑A v)) = T.clip x v) ∧
+    ∀ (i : ι), 1 / B ≤ d.expect fun (A : T.Subtree) => GST.Tree.event (T.Hits (↑A) (G i))
+structure GST.GraphTree.EdgeFeasible {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) [Fintype V] {ι : Type}
+  (groups : ι → V → Prop) (x : ↑G.edgeSet → ℝ) (f : ι → V → ℝ) : Prop
+number of parameters: 9
+fields:
+  GST.GraphTree.EdgeFeasible.range : ∀ (e : ↑G.edgeSet), 0 ≤ x e ∧ x e ≤ 1
+  GST.GraphTree.EdgeFeasible.nonneg : ∀ (i : ι) (v : V), 0 ≤ f i v
+  GST.GraphTree.EdgeFeasible.support : ∀ (i : ι) (v : V), 0 < f i v → groups i v
+  GST.GraphTree.EdgeFeasible.unit : ∀ (i : ι), ∑ v : V, f i v = 1
+  GST.GraphTree.EdgeFeasible.capacity : ∀ (i : ι) (e : ↑G.edgeSet),
+      (∑ u : V, if ↑e ∈ (GST.GraphTree.path h o u).edges then f i u else 0) ≤ x e
+constructor:
+  GST.GraphTree.EdgeFeasible.mk {V : Type} {G : SimpleGraph V} {h : G.IsTree} {o : V} [Fintype V] {ι : Type}
+    {groups : ι → V → Prop} {x : ↑G.edgeSet → ℝ} {f : ι → V → ℝ} (range : ∀ (e : ↑G.edgeSet), 0 ≤ x e ∧ x e ≤ 1)
+    (nonneg : ∀ (i : ι) (v : V), 0 ≤ f i v) (support : ∀ (i : ι) (v : V), 0 < f i v → groups i v)
+    (unit : ∀ (i : ι), ∑ v : V, f i v = 1)
+    (capacity :
+      ∀ (i : ι) (e : ↑G.edgeSet), (∑ u : V, if ↑e ∈ (GST.GraphTree.path h o u).edges then f i u else 0) ≤ x e) :
+    GST.GraphTree.EdgeFeasible h o groups x f
+'GST.series_choice_marked_leaf_hitting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.series_choice_marked_leaf_hitting_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.series_choice_marked_leaf_hitting_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.series_choice_simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Expr.Marginal.conditional_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.group_steiner_simultaneous_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.group_steiner_arbitrary_tree_flow_lp_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.group_steiner_integrality_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.group_steiner_labelled_simultaneous_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.group_steiner_labelled_flow_lp_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.feasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.group_steiner_graph_simultaneous_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.group_steiner_graph_flow_lp_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Expr.Marginal.visit_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Expr.Marginal.mean_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Law.extend_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Mark.combined_payment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Mark.Experiment.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Tree.Feasible.clipped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Tree.Covers.feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Tree.feasible_of_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Tree.Feasible.encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Tree.Encoding.vertex_marginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Tree.Encoding.hit_of_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Minimax.finite_minimax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Flow.separate_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Flow.push_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Tree.cheap_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Tree.greedy_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Flow.finish_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.RootedOrder.represent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.RootedOrder.Model.pull_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.RootedOrder.Model.map_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Tree.lpOpt_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Tree.integralOpt_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Tree.relaxation_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.represent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.rooted_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.incoming_on_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.load_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.edge_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.selected_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Expr.marginal_iff_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Expr.conditional_mean_of_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Expr.visitedLeaves_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.series_choice_marked_leaf_hitting_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.series_choice_simultaneous_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.lpOpt_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.integralOpt_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.group_steiner_graph_cover_from_lp_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.group_steiner_graph_integrality_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.flow_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.relaxation_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+GST.Expr.coefficient_subcost {ι : Type} (e : GST.Expr ι) (n z : e.Node) (i : ι) :
+  e.coefficient (e.subcost n i) z = if e.underNode n z ∧ e.isLeaf z then e.leafMark z i else 0
+GST.Expr.subcount_eq_leaf_sum {ι : Type} (e : GST.Expr ι) (n : e.Node) (i : ι) (w : e.Word) :
+  e.subcount n i w = ∑ z : e.Node with e.underNode n z ∧ e.isLeaf z, e.leafMark z i * GST.ev (e.visit z w)
+GST.Expr.Valid.submean_eq_leaf_sum {ι : Type} {e : GST.Expr ι} (he : e.Valid) (n : e.Node) (i : ι) :
+  e.submean n i = ∑ z : e.Node with e.underNode n z ∧ e.isLeaf z, e.visitProb z / e.visitProb n * e.leafMark z i
+GST.Expr.valid_iff {ι : Type} (e : GST.Expr ι) :
+  e.Valid ↔ e.positiveSplits ∧ ∀ (n : e.Node) (i : ι), 0 ≤ e.submean n i ∧ e.submean n i ≤ 1
+GST.entropy_eq_sum_pos {ι : Type} [Fintype ι] {p : ι → ℝ} (hp : ∀ (i : ι), 0 ≤ p i) :
+  GST.entropy p = ∑ i : ι with 0 < p i, p i * GST.logTwo (1 / p i)
+GST.entropy_cost_chain {ι : Type} [Fintype ι] [Nonempty ι] (e : GST.Expr ι) (he : e.Valid) (α : ι → ℝ)
+  (ha : ∀ (i : ι), 0 < α i) (hw : 0 < e.mass α) :
+  e.mass α / (34 * (1 + GST.logTwo ↑(Fintype.card ι))) ≤ e.mass α / (34 * (1 + GST.entropy (e.shares α)))
+GST.harmonic_cost_chain {n : ℕ} (hn : 1 ≤ n) {C : ℝ} (hc : 0 ≤ C) :
+  34 * (1 + GST.logTwo ↑n) * GST.harmonic n * C ≤ 34 * (1 + GST.logTwo ↑n) ^ 2 * C
+GST.GraphTree.liftEdge_restrictEdge {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) {g : V → ℝ} {a : ℝ}
+  (hg : g o = a) : GST.GraphTree.liftEdge h o a (GST.GraphTree.restrictEdge h o g) = g
+GST.GraphTree.restrictEdge_liftEdge {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) (a : ℝ) (w : ↑G.edgeSet → ℝ) :
+  GST.GraphTree.restrictEdge h o (GST.GraphTree.liftEdge h o a w) = w
+GST.GraphTree.feasible_restrictEdge {ι V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) [Fintype V]
+  (groups : ι → V → Prop) (x : V → ℝ) (f : ι → V → ℝ) (hx : x o = 1) :
+  GST.GraphTree.EdgeFeasible h o groups (GST.GraphTree.restrictEdge h o x) f ↔
+    (GST.GraphTree.order h o).Feasible groups x f
+GST.GraphTree.lpOpt_eq_vertex_infimum {ι V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) [Fintype V]
+  (groups : ι → V → Prop) (w : V → ℝ) (hw : w o = 0) :
+  GST.GraphTree.lpOpt h o (GST.GraphTree.restrictEdge h o w) groups =
+    sInf {z : ℝ | ∃ (x : V → ℝ) (f : ι → V → ℝ), (GST.GraphTree.order h o).Feasible groups x f ∧ z = ∑ v : V, w v * x v}
+GST.GraphTree.attained_gap {ι V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) [Fintype V] [Fintype ι] [Nonempty ι]
+  {groups : ι → V → Prop} {w : ↑G.edgeSet → ℝ} (hg : ∀ (i : ι), ∃ (v : V), groups i v)
+  (hw : ∀ (e : ↑G.edgeSet), 0 ≤ w e) :
+  (∃ (x : ↑G.edgeSet → ℝ) (f : ι → V → ℝ),
+      GST.GraphTree.EdgeFeasible h o groups x f ∧ ∑ e : ↑G.edgeSet, w e * x e = GST.GraphTree.lpOpt h o w groups) ∧
+    (∃ (A : V → Prop),
+        GST.GraphTree.IsCover G o groups A ∧ GST.GraphTree.coverCost w A = GST.GraphTree.integralOpt G o w groups) ∧
+      0 ≤ GST.GraphTree.lpOpt h o w groups ∧
+        GST.GraphTree.lpOpt h o w groups ≤ GST.GraphTree.integralOpt G o w groups ∧
+          GST.GraphTree.integralOpt G o w groups ≤
+            34 * (1 + GST.logTwo ↑(Fintype.card ι)) ^ 2 * GST.GraphTree.lpOpt h o w groups
+GST.entropy_le_logTwo_card {ι : Type} [Fintype ι] {p : ι → ℝ} (hp : ∀ (i : ι), 0 ≤ p i) (hs : ∑ i : ι, p i = 1) :
+  GST.entropy p ≤ GST.logTwo ↑(Fintype.card ι)
+GST.harmonic_logTwo {n : ℕ} (hn : 1 ≤ n) : GST.harmonic n ≤ 1 + GST.logTwo ↑n
+GST.GraphTree.lpOpt_le_cost {V ι : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) {groups : ι → V → Prop} [Fintype V]
+  {w x : ↑G.edgeSet → ℝ} {f : ι → V → ℝ} (hw : ∀ (e : ↑G.edgeSet), 0 ≤ w e)
+  (hf : GST.GraphTree.EdgeFeasible h o groups x f) : GST.GraphTree.lpOpt h o w groups ≤ ∑ e : ↑G.edgeSet, w e * x e
+GST.GraphTree.integralOpt_le_cost {V ι : Type} {G : SimpleGraph V} (o : V) {groups : ι → V → Prop} [Fintype V]
+  {w : ↑G.edgeSet → ℝ} (hw : ∀ (e : ↑G.edgeSet), 0 ≤ w e) {A : V → Prop} (hc : GST.GraphTree.IsCover G o groups A) :
+  GST.GraphTree.integralOpt G o w groups ≤ GST.GraphTree.coverCost w A
+'GST.Expr.coefficient_subcost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Expr.subcount_eq_leaf_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Expr.Valid.submean_eq_leaf_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.Expr.valid_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.entropy_eq_sum_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.entropy_cost_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.harmonic_cost_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.liftEdge_restrictEdge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.restrictEdge_liftEdge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.feasible_restrictEdge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.lpOpt_eq_vertex_infimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.attained_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.entropy_le_logTwo_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.harmonic_logTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.lpOpt_le_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GST.GraphTree.integralOpt_le_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure GST.Law (X : Type) [Fintype X] : Type
+number of parameters: 2
+fields:
+  GST.Law.weight : X → ℝ
+  GST.Law.nonneg : ∀ (x : X), 0 ≤ self.weight x
+  GST.Law.sum_one : ∑ x : X, self.weight x = 1
+constructor:
+  GST.Law.mk {X : Type} [Fintype X] (weight : X → ℝ) (nonneg : ∀ (x : X), 0 ≤ weight x)
+    (sum_one : ∑ x : X, weight x = 1) : GST.Law X
+def GST.Law.expect : {X : Type} → [inst : Fintype X] → GST.Law X → (X → ℝ) → ℝ :=
+fun {X : Type} [Fintype X] (d : GST.Law X) (f : X → ℝ) => ∑ x : X, d.weight x * f x
+def GST.Law.prob : {X : Type} → [inst : Fintype X] → GST.Law X → (X → Prop) → ℝ :=
+fun {X : Type} [Fintype X] (d : GST.Law X) (P : X → Prop) => d.expect fun (x : X) => GST.ev (P x)
+inductive GST.Expr : Type → Type
+number of parameters: 1
+constructors:
+GST.Expr.leaf : {ι : Type} → (ι → ℝ) → GST.Expr ι
+GST.Expr.series : {ι : Type} → GST.Expr ι → GST.Expr ι → GST.Expr ι
+GST.Expr.choice : {ι : Type} → ℝ → GST.Expr ι → GST.Expr ι → GST.Expr ι
+def GST.Expr.Word : {ι : Type} → GST.Expr ι → Type :=
+fun {ι : Type} (x : GST.Expr ι) => GST.Expr.brecOn x GST.Expr.Word._f
+def GST.Expr.Node : {ι : Type} → GST.Expr ι → Type :=
+fun {ι : Type} (x : GST.Expr ι) => GST.Expr.brecOn x GST.Expr.Node._f
+def GST.Expr.visit : {ι : Type} → (e : GST.Expr ι) → e.Node → e.Word → Prop :=
+fun {ι : Type} (x : GST.Expr ι) (x_1 : x.Node) (x_2 : x.Word) =>
+  GST.Expr.brecOn (motive := fun (x : GST.Expr ι) => x.Node → x.Word → Prop) x GST.Expr.visit._f x_1 x_2
+def GST.Expr.visitProb : {ι : Type} → (e : GST.Expr ι) → e.Node → ℝ :=
+fun {ι : Type} (x : GST.Expr ι) (x_1 : x.Node) =>
+  GST.Expr.brecOn (motive := fun (x : GST.Expr ι) => x.Node → ℝ) x GST.Expr.visitProb._f x_1
+def GST.Expr.submean : {ι : Type} → (e : GST.Expr ι) → e.Node → ι → ℝ :=
+fun {ι : Type} (x : GST.Expr ι) (x_1 : x.Node) (x_2 : ι) =>
+  GST.Expr.brecOn (motive := fun (x : GST.Expr ι) => x.Node → ι → ℝ) x GST.Expr.submean._f x_1 x_2
+def GST.Expr.subcount : {ι : Type} → (e : GST.Expr ι) → e.Node → ι → e.Word → ℝ :=
+fun {ι : Type} (x : GST.Expr ι) (x_1 : x.Node) (x_2 : ι) (x_3 : x.Word) =>
+  GST.Expr.brecOn (motive := fun (x : GST.Expr ι) => x.Node → ι → x.Word → ℝ) x GST.Expr.subcount._f x_1 x_2 x_3
+def GST.Expr.hit : {ι : Type} → (e : GST.Expr ι) → ι → e.Word → ℝ :=
+fun {ι : Type} (e : GST.Expr ι) (i : ι) (w : e.Word) => if 0 < e.count i w then 1 else 0
+def GST.Expr.shares : {ι : Type} → [Fintype ι] → GST.Expr ι → (ι → ℝ) → ι → ℝ :=
+fun {ι : Type} [Fintype ι] (e : GST.Expr ι) (α : ι → ℝ) (i : ι) => α i * e.mean i / e.mass α
+def GST.logTwo : ℝ → ℝ :=
+fun (x : ℝ) => Real.log x / Real.log 2
+def GST.entropy : {ι : Type} → [Fintype ι] → (ι → ℝ) → ℝ :=
+fun {ι : Type} [Fintype ι] (p : ι → ℝ) => ∑ i : ι, -(p i * GST.logTwo (p i))
+def GST.harmonic : ℕ → ℝ :=
+fun (x : ℕ) => Nat.brecOn x GST.harmonic._f
+def GST.RootedOrder.pathMin : {V : Type} → [Fintype V] → GST.RootedOrder V → (V → ℝ) → V → ℝ :=
+fun {V : Type} [Fintype V] (A : GST.RootedOrder V) (x : V → ℝ) (v : V) => {u : V | A.anc u v}.inf' ⋯ x
+structure GST.RootedOrder.Feasible {V : Type} [Fintype V] {ι : Type} (A : GST.RootedOrder V) (G : ι → V → Prop)
+  (x : V → ℝ) (f : ι → V → ℝ) : Prop
+number of parameters: 7
+fields:
+  GST.RootedOrder.Feasible.root : x A.root = 1
+  GST.RootedOrder.Feasible.range : ∀ (v : V), 0 ≤ x v ∧ x v ≤ 1
+  GST.RootedOrder.Feasible.nonneg : ∀ (i : ι) (v : V), 0 ≤ f i v
+  GST.RootedOrder.Feasible.support : ∀ (i : ι) (v : V), 0 < f i v → G i v
+  GST.RootedOrder.Feasible.unit : ∀ (i : ι), ∑ v : V, f i v = 1
+  GST.RootedOrder.Feasible.capacity : ∀ (i : ι) (v : V), (∑ u : V, if A.anc v u then f i u else 0) ≤ x v
+constructor:
+  GST.RootedOrder.Feasible.mk {V : Type} [Fintype V] {ι : Type} {A : GST.RootedOrder V} {G : ι → V → Prop} {x : V → ℝ}
+    {f : ι → V → ℝ} (root : x A.root = 1) (range : ∀ (v : V), 0 ≤ x v ∧ x v ≤ 1) (nonneg : ∀ (i : ι) (v : V), 0 ≤ f i v)
+    (support : ∀ (i : ι) (v : V), 0 < f i v → G i v) (unit : ∀ (i : ι), ∑ v : V, f i v = 1)
+    (capacity : ∀ (i : ι) (v : V), (∑ u : V, if A.anc v u then f i u else 0) ≤ x v) : A.Feasible G x f
+def GST.GraphTree.IsCover : {V ι : Type} → SimpleGraph V → V → (ι → V → Prop) → (V → Prop) → Prop :=
+fun {V ι : Type} (G : SimpleGraph V) (o : V) (groups : ι → V → Prop) (A : V → Prop) =>
+  A o ∧ (SimpleGraph.induce {v : V | A v} G).Connected ∧ ∀ (i : ι), ∃ (v : V), A v ∧ groups i v
+def GST.GraphTree.liftEdge : {V : Type} → {G : SimpleGraph V} → G.IsTree → V → ℝ → (↑G.edgeSet → ℝ) → V → ℝ :=
+fun {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) (a : ℝ) (w : ↑G.edgeSet → ℝ) (v : V) =>
+  if hv : v ≠ o then w ((GST.GraphTree.incoming h o) ⟨v, hv⟩) else a
+def GST.GraphTree.restrictEdge : {V : Type} → {G : SimpleGraph V} → G.IsTree → V → (V → ℝ) → ↑G.edgeSet → ℝ :=
+fun {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) (g : V → ℝ) (e : ↑G.edgeSet) =>
+  g ↑((GST.GraphTree.incoming h o).symm e)
+def GST.GraphTree.lpOpt : {V ι : Type} →
+  {G : SimpleGraph V} → [Fintype V] → G.IsTree → V → (↑G.edgeSet → ℝ) → (ι → V → Prop) → ℝ :=
+fun {V ι : Type} {G : SimpleGraph V} [Fintype V] (h : G.IsTree) (o : V) (w : ↑G.edgeSet → ℝ) (groups : ι → V → Prop) =>
+  sInf
+    {z : ℝ |
+      ∃ (x : ↑G.edgeSet → ℝ) (f : ι → V → ℝ),
+        GST.GraphTree.EdgeFeasible h o groups x f ∧ z = ∑ e : ↑G.edgeSet, w e * x e}
+def GST.GraphTree.integralOpt : {V ι : Type} →
+  [Fintype V] → (G : SimpleGraph V) → V → (↑G.edgeSet → ℝ) → (ι → V → Prop) → ℝ :=
+fun {V ι : Type} [Fintype V] (G : SimpleGraph V) (o : V) (w : ↑G.edgeSet → ℝ) (groups : ι → V → Prop) =>
+  sInf {z : ℝ | ∃ (A : V → Prop), GST.GraphTree.IsCover G o groups A ∧ z = GST.GraphTree.coverCost w A}
+equations:
+@[backward_defeq] theorem GST.Expr.Word.eq_1 : ∀ {ι : Type} (t : ι → ℝ), (GST.Expr.leaf t).Word = Unit
+@[backward_defeq] theorem GST.Expr.Word.eq_2 : ∀ {ι : Type} (l r : GST.Expr ι), (l.series r).Word = (l.Word × r.Word)
+@[backward_defeq] theorem GST.Expr.Word.eq_3 : ∀ {ι : Type} (p : ℝ) (l r : GST.Expr ι),
+  (GST.Expr.choice p l r).Word = (l.Word ⊕ r.Word)
+equations:
+@[backward_defeq] theorem GST.Expr.Node.eq_1 : ∀ {ι : Type} (t : ι → ℝ), (GST.Expr.leaf t).Node = Unit
+@[backward_defeq] theorem GST.Expr.Node.eq_2 : ∀ {ι : Type} (l r : GST.Expr ι),
+  (l.series r).Node = Option (l.Node ⊕ r.Node)
+@[backward_defeq] theorem GST.Expr.Node.eq_3 : ∀ {ι : Type} (p : ℝ) (l r : GST.Expr ι),
+  (GST.Expr.choice p l r).Node = Option (l.Node ⊕ r.Node)
+equations:
+@[backward_defeq] theorem GST.Expr.visit.eq_1 : ∀ {ι : Type} (t : ι → ℝ) (x_3 : (GST.Expr.leaf t).Node)
+  (x_4 : (GST.Expr.leaf t).Word), (GST.Expr.leaf t).visit x_3 x_4 = True
+@[backward_defeq] theorem GST.Expr.visit.eq_2 : ∀ {ι : Type} (l r : GST.Expr ι) (n : (l.series r).Node)
+  (w : (l.series r).Word),
+  (l.series r).visit n w =
+    Option.elim n True (Sum.elim (fun (a : l.Node) => l.visit a w.1) fun (b : r.Node) => r.visit b w.2)
+@[backward_defeq] theorem GST.Expr.visit.eq_3 : ∀ {ι : Type} (p : ℝ) (l r : GST.Expr ι)
+  (n : (GST.Expr.choice p l r).Node) (w : (GST.Expr.choice p l r).Word),
+  (GST.Expr.choice p l r).visit n w =
+    Option.elim n True
+      (Sum.elim (fun (a : l.Node) => Sum.elim (l.visit a) (fun (x : r.Word) => False) w) fun (b : r.Node) =>
+        Sum.elim (fun (x : l.Word) => False) (r.visit b) w)
+equations:
+@[backward_defeq] theorem GST.Expr.visitProb.eq_1 : ∀ {ι : Type} (t : ι → ℝ) (x_2 : (GST.Expr.leaf t).Node),
+  (GST.Expr.leaf t).visitProb x_2 = 1
+@[backward_defeq] theorem GST.Expr.visitProb.eq_2 : ∀ {ι : Type} (l r : GST.Expr ι) (n : (l.series r).Node),
+  (l.series r).visitProb n = Option.elim n 1 (Sum.elim l.visitProb r.visitProb)
+@[backward_defeq] theorem GST.Expr.visitProb.eq_3 : ∀ {ι : Type} (p : ℝ) (l r : GST.Expr ι)
+  (n : (GST.Expr.choice p l r).Node),
+  (GST.Expr.choice p l r).visitProb n =
+    Option.elim n 1 (Sum.elim (fun (a : l.Node) => p * l.visitProb a) fun (b : r.Node) => (1 - p) * r.visitProb b)
+equations:
+@[backward_defeq] theorem GST.Expr.submean.eq_1 : ∀ {ι : Type} (x : ι) (t : ι → ℝ) (x_3 : (GST.Expr.leaf t).Node),
+  (GST.Expr.leaf t).submean x_3 x = t x
+@[backward_defeq] theorem GST.Expr.submean.eq_2 : ∀ {ι : Type} (x : ι) (l r : GST.Expr ι) (n : (l.series r).Node),
+  (l.series r).submean n x =
+    Option.elim n ((l.series r).mean x) (Sum.elim (fun (a : l.Node) => l.submean a x) fun (b : r.Node) => r.submean b x)
+@[backward_defeq] theorem GST.Expr.submean.eq_3 : ∀ {ι : Type} (x : ι) (p : ℝ) (l r : GST.Expr ι)
+  (n : (GST.Expr.choice p l r).Node),
+  (GST.Expr.choice p l r).submean n x =
+    Option.elim n ((GST.Expr.choice p l r).mean x)
+      (Sum.elim (fun (a : l.Node) => l.submean a x) fun (b : r.Node) => r.submean b x)
+equations:
+@[backward_defeq] theorem GST.Expr.subcount.eq_1 : ∀ {ι : Type} (x : ι) (t : ι → ℝ) (x_4 : (GST.Expr.leaf t).Node)
+  (x_5 : (GST.Expr.leaf t).Word), (GST.Expr.leaf t).subcount x_4 x x_5 = t x
+@[backward_defeq] theorem GST.Expr.subcount.eq_2 : ∀ {ι : Type} (x : ι) (l r : GST.Expr ι) (n : (l.series r).Node)
+  (w : (l.series r).Word),
+  (l.series r).subcount n x w =
+    Option.elim n ((l.series r).count x w)
+      (Sum.elim (fun (a : l.Node) => l.subcount a x w.1) fun (b : r.Node) => r.subcount b x w.2)
+@[backward_defeq] theorem GST.Expr.subcount.eq_3 : ∀ {ι : Type} (x : ι) (p : ℝ) (l r : GST.Expr ι)
+  (n : (GST.Expr.choice p l r).Node) (w : (GST.Expr.choice p l r).Word),
+  (GST.Expr.choice p l r).subcount n x w =
+    Option.elim n ((GST.Expr.choice p l r).count x w)
+      (Sum.elim (fun (a : l.Node) => Sum.elim (l.subcount a x) (fun (x : r.Word) => 0) w) fun (b : r.Node) =>
+        Sum.elim (fun (x : l.Word) => 0) (r.subcount b x) w)
+equations:
+@[backward_defeq] theorem GST.Expr.Valid.eq_1 : ∀ {ι : Type} (t : ι → ℝ),
+  (GST.Expr.leaf t).Valid = ∀ (i : ι), 0 ≤ t i ∧ t i ≤ 1
+@[backward_defeq] theorem GST.Expr.Valid.eq_2 : ∀ {ι : Type} (l r : GST.Expr ι),
+  (l.series r).Valid = (l.Valid ∧ r.Valid ∧ ∀ (i : ι), l.mean i + r.mean i ≤ 1)
+@[backward_defeq] theorem GST.Expr.Valid.eq_3 : ∀ {ι : Type} (p : ℝ) (l r : GST.Expr ι),
+  (GST.Expr.choice p l r).Valid = (0 < p ∧ p < 1 ∧ l.Valid ∧ r.Valid)
+equations:
+@[backward_defeq] theorem GST.Expr.mean.eq_1 : ∀ {ι : Type} (x : ι) (t : ι → ℝ), (GST.Expr.leaf t).mean x = t x
+@[backward_defeq] theorem GST.Expr.mean.eq_2 : ∀ {ι : Type} (x : ι) (l r : GST.Expr ι),
+  (l.series r).mean x = l.mean x + r.mean x
+@[backward_defeq] theorem GST.Expr.mean.eq_3 : ∀ {ι : Type} (x : ι) (p : ℝ) (l r : GST.Expr ι),
+  (GST.Expr.choice p l r).mean x = p * l.mean x + (1 - p) * r.mean x
+equations:
+@[backward_defeq] theorem GST.Expr.count.eq_1 : ∀ {ι : Type} (x : ι) (t : ι → ℝ) (x_3 : (GST.Expr.leaf t).Word),
+  (GST.Expr.leaf t).count x x_3 = t x
+@[backward_defeq] theorem GST.Expr.count.eq_2 : ∀ {ι : Type} (x : ι) (l r : GST.Expr ι) (w : (l.series r).Word),
+  (l.series r).count x w = l.count x w.1 + r.count x w.2
+@[backward_defeq] theorem GST.Expr.count.eq_3 : ∀ {ι : Type} (x : ι) (p : ℝ) (l r : GST.Expr ι)
+  (w : (GST.Expr.choice p l r).Word), (GST.Expr.choice p l r).count x w = Sum.elim (l.count x) (r.count x) w
+equations:
+@[backward_defeq] theorem GST.harmonic.eq_1 : GST.harmonic 0 = 0
+@[backward_defeq] theorem GST.harmonic.eq_2 : ∀ (n : ℕ), GST.harmonic n.succ = GST.harmonic n + 1 / (↑n + 1)
+GST.Expr.Marginal.visit_eq {ι : Type} {e : GST.Expr ι} {d : GST.Law e.Word} (h : e.Marginal d) (n : e.Node) :
+  d.prob (e.visit n) = e.visitProb n
+GST.Expr.Marginal.mean_eq {ι : Type} {e : GST.Expr ι} {d : GST.Law e.Word} (h : e.Marginal d) (i : ι) :
+  d.expect (e.count i) = e.mean i
+GST.Law.extend_rank {X : Type} [Fintype X] (d : GST.Law X) (Z : Finset ℝ) (hZ : ∀ z ∈ Z, 0 ≤ z) (μ : ℝ) (hμ : 0 ≤ μ)
+  (D : ℝ → X → Prop) (mono : ∀ (z z' : ℝ), z ≤ z' → ∀ (x : X), D z x → D z' x)
+  (bound : ∀ z ∈ Z, d.prob (D z) ≤ GST.earlyMass μ z) :
+  ∃ (Y : Type) (x : Fintype Y) (e : GST.Law Y) (π : Y → X) (r : Y → ℝ),
+    (∀ (f : X → ℝ), (e.expect fun (y : Y) => f (π y)) = d.expect f) ∧
+      e.Ranked r μ Z ∧ ∀ z ∈ Z, ∀ (y : Y), D z (π y) → r y ≤ GST.earlyMass μ z
+GST.Mark.combined_payment {a b x y A B P Q S α p c : ℝ} {δ : ℝ → ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hα : 0 < α) (hp : 0 < p)
+  (hp' : p ≤ 1) (hx : 0 ≤ x) (hx' : x ≤ 1) (hy : 0 ≤ y) (hy' : y ≤ 1) (hA : 0 ≤ A) (hB : 0 ≤ B) (hP : p / 8 ≤ P)
+  (hP' : P ≤ 1) (hQ : p / 8 ≤ Q) (hQ' : Q ≤ 1) (hS : 0 ≤ S) (ex : a * P = α * x) (ey : b * Q = α * y)
+  (es : (a + b) * S = α * (x + y)) (hc : c ≤ 4 * x * y) (hc' : c ≤ 4 * (A * y + B * x))
+  (hn : ∀ z ∈ GST.Mark.keys α p, 0 ≤ δ z)
+  (hd : ∀ z ∈ GST.Mark.keys α p, z * a ≤ 1 / 2 → z * b ≤ 1 / 2 → 2 * z * (b * A + a * B) ≤ δ z) :
+  c ≤ 5 * GST.Mark.charge α p δ + 21 * (GST.Mark.info (x + y) S - GST.Mark.info x P - GST.Mark.info y Q)
+GST.Mark.Experiment.construct {ι : Type} [Fintype ι] {α p : ι → ℝ} (e : GST.Expr ι) (he : e.Valid)
+  (ha : ∀ (i : ι), 0 < α i) (hp : ∀ (i : ι), 0 < p i ∧ p i ≤ 1) : Nonempty (GST.Mark.Experiment e α p)
+GST.Tree.Feasible.clipped {T : GST.Tree} {ι : Type} {G : ι → T.Vert → Prop} {x : T.Vert → ℝ} {f : ι → T.Vert → ℝ}
+  (hf : T.Feasible G x f) : T.Feasible G (T.clip x) f
+GST.Tree.Covers.feasible {T : GST.Tree} {ι : Type} {G : ι → T.Vert → Prop} {A : T.Vert → Prop} (h : T.Covers A G) :
+  ∃ (g : ι → T.Vert → ℝ), T.Feasible G (fun (v : T.Vert) => GST.Tree.event (A v)) g
+GST.Tree.feasible_of_nonempty {ι : Type} (T : GST.Tree) (G : ι → T.Vert → Prop)
+  (hG : ∀ (i : ι), ∃ (v : T.Vert), G i v) : ∃ (x : T.Vert → ℝ) (f : ι → T.Vert → ℝ), T.Feasible G x f
+GST.Tree.Feasible.encode {ι : Type} {T : GST.Tree} {G : ι → T.Vert → Prop} {x : T.Vert → ℝ} {f : ι → T.Vert → ℝ}
+  (hf : T.Feasible G x f) : ∃ (E : T.Encoding (T.clip x) f 1), ∀ (a : E.e.Word), E.sel a T.root
+GST.Tree.Encoding.vertex_marginal {ι : Type} {T : GST.Tree} {y : T.Vert → ℝ} {f : ι → T.Vert → ℝ} (E : T.Encoding y f 1)
+  (P : GST.Law E.e.Word) (hm : E.e.Marginal P) (v : T.Vert) :
+  (P.expect fun (a : E.e.Word) => GST.Tree.event (E.sel a v)) = y v
+GST.Tree.Encoding.hit_of_mark {ι : Type} {T : GST.Tree} {y : T.Vert → ℝ} {f : ι → T.Vert → ℝ} (E : T.Encoding y f 1)
+  {G : ι → T.Vert → Prop} (hs : ∀ (i : ι) (v : T.Vert), 0 < f i v → G i v) (i : ι) (a : E.e.Word) :
+  E.e.hit i a ≤ GST.Tree.event (T.Hits (E.sel a) (G i))
+GST.Minimax.finite_minimax {X I J : Type} [Fintype X] [Fintype I] [Nonempty I] (test : J → X → ℝ) (b : J → ℝ)
+  (g : I → X → ℝ) (hg : ∀ (i : I) (a : X), 0 ≤ g i a ∧ g i a ≤ 1) (z : ℝ) (hz : 0 ≤ z) (hu : z ≤ 1)
+  (h :
+    ∀ (α : I → ℝ),
+      (∀ (i : I), 0 < α i) →
+        ∃ (d : GST.Law X), (∀ (j : J), d.expect (test j) = b j) ∧ (∑ i : I, α i) * z ≤ ∑ i : I, α i * d.expect (g i)) :
+  ∃ (d : GST.Law X), (∀ (j : J), d.expect (test j) = b j) ∧ ∀ (i : I), z ≤ d.expect (g i)
+GST.Flow.separate_hits {ι : Type} [Fintype ι] [Nonempty ι] (e : GST.Expr ι) (hu : ∀ (i : ι), e.mean i = 1)
+  (weighted :
+    ∀ (α : ι → ℝ),
+      (∀ (i : ι), 0 < α i) →
+        0 < e.mass α →
+          ∃ (d : GST.Law e.Word),
+            e.Marginal d ∧ e.mass α / (34 * (1 + GST.logTwo ↑(Fintype.card ι))) ≤ ∑ i : ι, α i * d.expect (e.hit i)) :
+  ∃ (d : GST.Law e.Word), e.Marginal d ∧ ∀ (i : ι), 1 / (34 * (1 + GST.logTwo ↑(Fintype.card ι))) ≤ d.expect (e.hit i)
+GST.Flow.push_hits {ι : Type} {T : GST.Tree} {G : ι → T.Vert → Prop} {x : T.Vert → ℝ} {f : ι → T.Vert → ℝ}
+  (hf : T.Feasible G x f) (E : T.Encoding (T.clip x) f 1) (hroot : ∀ (a : E.e.Word), E.sel a T.root) {B : ℝ}
+  (d : GST.Law E.e.Word) (hm : E.e.Marginal d) (hh : ∀ (i : ι), 1 / B ≤ d.expect (E.e.hit i)) :
+  ∃ (P : GST.Law T.Subtree), T.Simultaneous G x B P
+GST.Tree.cheap_choice {X : Type} [Fintype X] (d : GST.Law X) {c j : X → ℝ} {r B C : ℝ} (hc : ∀ (a : X), 0 ≤ c a)
+  (hj : ∀ (a : X), 0 ≤ j a) (hr : 0 < r) (hC : 0 ≤ C) (hpay : d.expect c ≤ C) (hhit : r ≤ B * d.expect j) :
+  ∃ (a : X), 0 < d.weight a ∧ 0 < j a ∧ r * c a ≤ B * C * j a
+GST.Tree.greedy_cover {ι : Type} {T : GST.Tree} {w x : T.Vert → ℝ} {G : ι → T.Vert → Prop} {B : ℝ} [Fintype ι]
+  {d : GST.Law T.Subtree} (hd : T.Simultaneous G x B d) (hb : 0 < B) (hw : ∀ (v : T.Vert), 0 ≤ w v)
+  (ho : w T.root = 0) :
+  ∃ (A : T.Vert → Prop), T.Covers A G ∧ T.cost w A ≤ B * GST.harmonic (Fintype.card ι) * T.lpCost w x
+GST.Flow.finish_gap {ι : Type} [Fintype ι] [Nonempty ι] {T : GST.Tree} {G : ι → T.Vert → Prop} {x w : T.Vert → ℝ}
+  (hw : ∀ (v : T.Vert), 0 ≤ w v) (ho : w T.root = 0) {d : GST.Law T.Subtree}
+  (hd : T.Simultaneous G x (34 * (1 + GST.logTwo ↑(Fintype.card ι))) d) :
+  ∃ (A : T.Vert → Prop),
+    T.Covers A G ∧
+      T.cost w A ≤ 34 * (1 + GST.logTwo ↑(Fintype.card ι)) * GST.harmonic (Fintype.card ι) * T.lpCost w x ∧
+        T.cost w A ≤ 34 * (1 + GST.logTwo ↑(Fintype.card ι)) ^ 2 * T.lpCost w x
+GST.RootedOrder.represent {V : Type} [Fintype V] (A : GST.RootedOrder V) :
+  ∃ (T : GST.Tree) (e : T.Vert ≃ V), e T.root = A.root ∧ ∀ (u v : T.Vert), T.Anc u v ↔ A.anc (e u) (e v)
+GST.RootedOrder.Model.pull_flow {V : Type} [Fintype V] {ι : Type} {A : GST.RootedOrder V} (m : A.Model)
+  {G : ι → V → Prop} {x : V → ℝ} {f : ι → V → ℝ} (h : A.Feasible G x f) :
+  m.tree.Feasible (fun (i : ι) (v : m.tree.Vert) => G i (m.name v)) (fun (v : m.tree.Vert) => x (m.name v))
+    fun (i : ι) (v : m.tree.Vert) => f i (m.name v)
+GST.RootedOrder.Model.map_law {V : Type} [Fintype V] {ι : Type} {A : GST.RootedOrder V} (m : A.Model) {G : ι → V → Prop}
+  {x : V → ℝ} {B : ℝ} (d : GST.Law m.tree.Subtree)
+  (hd : m.tree.Simultaneous (fun (i : ι) (v : m.tree.Vert) => G i (m.name v)) (x ∘ ⇑m.name) B d) :
+  ∃ (P : GST.Law A.Subtree),
+    (∀ (v : V), (P.expect fun (S : A.Subtree) => GST.Tree.event (↑S v)) = A.pathMin x v) ∧
+      ∀ (i : ι), 1 / B ≤ P.expect fun (S : A.Subtree) => GST.Tree.event (∃ (v : V), ↑S v ∧ G i v)
+GST.Tree.lpOpt_attained {ι : Type} {T : GST.Tree} {G : ι → T.Vert → Prop} (w : T.Vert → ℝ)
+  (hG : ∀ (i : ι), ∃ (v : T.Vert), G i v) :
+  ∃ (x : T.Vert → ℝ) (f : ι → T.Vert → ℝ), T.Feasible G x f ∧ T.lpCost w x = T.lpOpt w G
+GST.Tree.integralOpt_attained {ι : Type} {T : GST.Tree} {G : ι → T.Vert → Prop} (w : T.Vert → ℝ)
+  (hG : ∀ (i : ι), ∃ (v : T.Vert), G i v) : ∃ (S : T.Vert → Prop), T.Covers S G ∧ T.cost w S = T.integralOpt w G
+GST.Tree.relaxation_bound {ι : Type} {T : GST.Tree} {G : ι → T.Vert → Prop} {w : T.Vert → ℝ}
+  (hw : ∀ (v : T.Vert), 0 ≤ w v) (hG : ∀ (i : ι), ∃ (v : T.Vert), G i v) :
+  0 ≤ T.lpOpt w G ∧ T.lpOpt w G ≤ T.integralOpt w G
+GST.GraphTree.represent {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) [Fintype V] :
+  ∃ (T : GST.Tree) (e : V ≃ T.Vert), e o = T.root ∧ ∀ (x y : V), GST.GraphTree.Anc h o x y ↔ T.Anc (e x) (e y)
+GST.GraphTree.rooted_iff {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) (A : V → Prop) :
+  (GST.GraphTree.order h o).Rooted A ↔ A o ∧ (SimpleGraph.induce {v : V | A v} G).Connected
+GST.GraphTree.incoming_on_path {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) (v : { x : V // x ≠ o }) (u : V) :
+  ↑((GST.GraphTree.incoming h o) v) ∈ (GST.GraphTree.path h o u).edges ↔ GST.GraphTree.Anc h o (↑v) u
+GST.GraphTree.load_edge {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) [Fintype V] (f : V → ℝ) (e : ↑G.edgeSet) :
+  (∑ u : V, if ↑e ∈ (GST.GraphTree.path h o u).edges then f u else 0) =
+    ∑ u : V, if (GST.GraphTree.order h o).anc (↑((GST.GraphTree.incoming h o).symm e)) u then f u else 0
+GST.GraphTree.edge_sum {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) [Fintype V] (w x : ↑G.edgeSet → ℝ) :
+  ∑ v : V, GST.GraphTree.liftEdge h o 0 w v * GST.GraphTree.liftEdge h o 1 x v = ∑ e : ↑G.edgeSet, w e * x e
+GST.GraphTree.selected_sum {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) [Fintype V] (w : ↑G.edgeSet → ℝ)
+  (A : V → Prop) (ha : (GST.GraphTree.order h o).Rooted A) :
+  (∑ v : V, if A v then GST.GraphTree.liftEdge h o 0 w v else 0) = ∑ e : ↑G.edgeSet, if ∀ z ∈ ↑e, A z then w e else 0
+GST.GraphTree.flow_of_cover {V ι : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) {groups : ι → V → Prop} [Fintype V]
+  {A : V → Prop} (hc : GST.GraphTree.IsCover G o groups A) :
+  ∃ (f : ι → V → ℝ), GST.GraphTree.EdgeFeasible h o groups (GST.GraphTree.edgeIndicator G A) f
+GST.GraphTree.relaxation_bound {V ι : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) {groups : ι → V → Prop}
+  [Fintype V] {w : ↑G.edgeSet → ℝ} (hg : ∀ (i : ι), ∃ (v : V), groups i v) (hw : ∀ (e : ↑G.edgeSet), 0 ≤ w e) :
+  0 ≤ GST.GraphTree.lpOpt h o w groups ∧ GST.GraphTree.lpOpt h o w groups ≤ GST.GraphTree.integralOpt G o w groups
+def GST.ev : Prop → ℝ :=
+fun (p : Prop) => if p then 1 else 0
+def GST.Tree.event : Prop → ℝ :=
+fun (p : Prop) => if p then 1 else 0
+def GST.Expr.mass : {ι : Type} → [Fintype ι] → GST.Expr ι → (ι → ℝ) → ℝ :=
+fun {ι : Type} [Fintype ι] (e : GST.Expr ι) (α : ι → ℝ) => ∑ i : ι, α i * e.mean i
+def GST.Expr.visitedLeaves : {ι : Type} → (e : GST.Expr ι) → e.Word → Set e.Node :=
+fun {ι : Type} (e : GST.Expr ι) (w : e.Word) => {n : e.Node | e.isLeaf n ∧ e.visit n w}
+def GST.Expr.positiveSplits : {ι : Type} → GST.Expr ι → Prop :=
+fun {ι : Type} (x : GST.Expr ι) => GST.Expr.brecOn x GST.Expr.positiveSplits._f
+def GST.Expr.underNode : {ι : Type} → (e : GST.Expr ι) → e.Node → e.Node → Prop :=
+fun {ι : Type} (x : GST.Expr ι) (x_1 x_2 : x.Node) =>
+  GST.Expr.brecOn (motive := fun (x : GST.Expr ι) => x.Node → x.Node → Prop) x GST.Expr.underNode._f x_1 x_2
+def GST.Expr.isLeaf : {ι : Type} → (e : GST.Expr ι) → e.Node → Prop :=
+fun {ι : Type} (x : GST.Expr ι) (x_1 : x.Node) =>
+  GST.Expr.brecOn (motive := fun (x : GST.Expr ι) => x.Node → Prop) x GST.Expr.isLeaf._f x_1
+def GST.Expr.leafMark : {ι : Type} → (e : GST.Expr ι) → e.Node → ι → ℝ :=
+fun {ι : Type} (x : GST.Expr ι) (x_1 : x.Node) (x_2 : ι) =>
+  GST.Expr.brecOn (motive := fun (x : GST.Expr ι) => x.Node → ι → ℝ) x GST.Expr.leafMark._f x_1 x_2
+equations:
+@[backward_defeq] theorem GST.Expr.positiveSplits.eq_1 : ∀ {ι : Type} (t : ι → ℝ),
+  (GST.Expr.leaf t).positiveSplits = True
+@[backward_defeq] theorem GST.Expr.positiveSplits.eq_2 : ∀ {ι : Type} (l r : GST.Expr ι),
+  (l.series r).positiveSplits = (l.positiveSplits ∧ r.positiveSplits)
+@[backward_defeq] theorem GST.Expr.positiveSplits.eq_3 : ∀ {ι : Type} (p : ℝ) (l r : GST.Expr ι),
+  (GST.Expr.choice p l r).positiveSplits = (0 < p ∧ p < 1 ∧ l.positiveSplits ∧ r.positiveSplits)
+equations:
+@[backward_defeq] theorem GST.Expr.underNode.eq_1 : ∀ {ι : Type} (t : ι → ℝ) (x_3 x_4 : (GST.Expr.leaf t).Node),
+  (GST.Expr.leaf t).underNode x_3 x_4 = True
+@[backward_defeq] theorem GST.Expr.underNode.eq_2 : ∀ {ι : Type} (l r : GST.Expr ι) (n z : (l.series r).Node),
+  (l.series r).underNode n z =
+    Option.elim n True
+      (Sum.elim (fun (a : l.Node) => Option.elim z False (Sum.elim (l.underNode a) fun (x : r.Node) => False))
+        fun (b : r.Node) => Option.elim z False (Sum.elim (fun (x : l.Node) => False) (r.underNode b)))
+@[backward_defeq] theorem GST.Expr.underNode.eq_3 : ∀ {ι : Type} (p : ℝ) (l r : GST.Expr ι)
+  (n z : (GST.Expr.choice p l r).Node),
+  (GST.Expr.choice p l r).underNode n z =
+    Option.elim n True
+      (Sum.elim (fun (a : l.Node) => Option.elim z False (Sum.elim (l.underNode a) fun (x : r.Node) => False))
+        fun (b : r.Node) => Option.elim z False (Sum.elim (fun (x : l.Node) => False) (r.underNode b)))
+equations:
+@[backward_defeq] theorem GST.Expr.isLeaf.eq_1 : ∀ {ι : Type} (t : ι → ℝ) (x_2 : (GST.Expr.leaf t).Node),
+  (GST.Expr.leaf t).isLeaf x_2 = True
+@[backward_defeq] theorem GST.Expr.isLeaf.eq_2 : ∀ {ι : Type} (l r : GST.Expr ι) (n : (l.series r).Node),
+  (l.series r).isLeaf n = Option.elim n False (Sum.elim l.isLeaf r.isLeaf)
+@[backward_defeq] theorem GST.Expr.isLeaf.eq_3 : ∀ {ι : Type} (p : ℝ) (l r : GST.Expr ι)
+  (n : (GST.Expr.choice p l r).Node),
+  (GST.Expr.choice p l r).isLeaf n = Option.elim n False (Sum.elim l.isLeaf r.isLeaf)
+equations:
+@[backward_defeq] theorem GST.Expr.leafMark.eq_1 : ∀ {ι : Type} (x : ι) (t : ι → ℝ) (x_3 : (GST.Expr.leaf t).Node),
+  (GST.Expr.leaf t).leafMark x_3 x = t x
+@[backward_defeq] theorem GST.Expr.leafMark.eq_2 : ∀ {ι : Type} (x : ι) (l r : GST.Expr ι) (z : (l.series r).Node),
+  (l.series r).leafMark z x =
+    Option.elim z 0 (Sum.elim (fun (a : l.Node) => l.leafMark a x) fun (b : r.Node) => r.leafMark b x)
+@[backward_defeq] theorem GST.Expr.leafMark.eq_3 : ∀ {ι : Type} (x : ι) (p : ℝ) (l r : GST.Expr ι)
+  (z : (GST.Expr.choice p l r).Node),
+  (GST.Expr.choice p l r).leafMark z x =
+    Option.elim z 0 (Sum.elim (fun (a : l.Node) => l.leafMark a x) fun (b : r.Node) => r.leafMark b x)
+structure GST.RootedOrder (V : Type) : Type
+number of parameters: 1
+fields:
+  GST.RootedOrder.root : V
+  GST.RootedOrder.anc : V → V → Prop
+  GST.RootedOrder.refl : ∀ (u : V), self.anc u u
+  GST.RootedOrder.trans : ∀ {u v w : V}, self.anc u v → self.anc v w → self.anc u w
+  GST.RootedOrder.antisymm : ∀ {u v : V}, self.anc u v → self.anc v u → u = v
+  GST.RootedOrder.least : ∀ (u : V), self.anc self.root u
+  GST.RootedOrder.chain : ∀ {u v w : V}, self.anc u w → self.anc v w → self.anc u v ∨ self.anc v u
+constructor:
+  GST.RootedOrder.mk {V : Type} (root : V) (anc : V → V → Prop) (refl : ∀ (u : V), anc u u)
+    (trans : ∀ {u v w : V}, anc u v → anc v w → anc u w) (antisymm : ∀ {u v : V}, anc u v → anc v u → u = v)
+    (least : ∀ (u : V), anc root u) (chain : ∀ {u v w : V}, anc u w → anc v w → anc u v ∨ anc v u) : GST.RootedOrder V
+def GST.GraphTree.path : {V : Type} → {G : SimpleGraph V} → G.IsTree → (o v : V) → G.Walk o v :=
+fun {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o v : V) => ⋯.choose
+def GST.GraphTree.Anc : {V : Type} → {G : SimpleGraph V} → G.IsTree → V → V → V → Prop :=
+fun {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o x y : V) => x ∈ (GST.GraphTree.path h o y).support
+def GST.GraphTree.order : {V : Type} → {G : SimpleGraph V} → G.IsTree → V → GST.RootedOrder V :=
+fun {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) =>
+  { root := o, anc := GST.GraphTree.Anc h o, refl := ⋯, trans := ⋯, antisymm := ⋯, least := ⋯, chain := ⋯ }
+def GST.GraphTree.parent : {V : Type} → {G : SimpleGraph V} → G.IsTree → V → V → V :=
+fun {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o x : V) => (GST.GraphTree.path h o x).penultimate
+def GST.GraphTree.entering : {V : Type} → {G : SimpleGraph V} → G.IsTree → (o : V) → { x : V // x ≠ o } → ↑G.edgeSet :=
+fun {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) (v : { x : V // x ≠ o }) =>
+  ⟨s(GST.GraphTree.parent h o ↑v, ↑v), ⋯⟩
+def GST.GraphTree.incoming : {V : Type} → {G : SimpleGraph V} → G.IsTree → (o : V) → { x : V // x ≠ o } ≃ ↑G.edgeSet :=
+fun {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) => Equiv.ofBijective (GST.GraphTree.entering h o) ⋯
+def GST.GraphTree.edgeIndicator : {V : Type} → (G : SimpleGraph V) → (V → Prop) → ↑G.edgeSet → ℝ :=
+fun {V : Type} (G : SimpleGraph V) (A : V → Prop) (e : ↑G.edgeSet) => GST.Tree.event (∀ z ∈ ↑e, A z)
+def GST.GraphTree.coverCost : {V : Type} → {G : SimpleGraph V} → [Fintype V] → (↑G.edgeSet → ℝ) → (V → Prop) → ℝ :=
+fun {V : Type} {G : SimpleGraph V} [Fintype V] (w : ↑G.edgeSet → ℝ) (A : V → Prop) =>
+  ∑ e : ↑G.edgeSet, if ∀ z ∈ ↑e, A z then w e else 0
+GST.GraphTree.path_simple {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o v : V) : (GST.GraphTree.path h o v).IsPath
+GST.GraphTree.incoming_val {V : Type} {G : SimpleGraph V} (h : G.IsTree) (o : V) (v : { x : V // x ≠ o }) :
+  ↑((GST.GraphTree.incoming h o) v) = s(GST.GraphTree.parent h o ↑v, ↑v)
+def GST.Minimax.mix : {X : Type} → (X → ℝ) → (X → ℝ) → ℝ → X → ℝ :=
+fun {X : Type} (p q : X → ℝ) (t : ℝ) (a : X) => (1 - t) * p a + t * q a
+GST.Minimax.finite_minimax_affine {X I : Type} [Fintype I] [Nonempty I] (K : Set (X → ℝ)) (compact : IsCompact K)
+  (closedMix : ∀ p ∈ K, ∀ q ∈ K, ∀ (t : ℝ), 0 ≤ t → t ≤ 1 → GST.Minimax.mix p q t ∈ K) (s : I → (X → ℝ) → ℝ)
+  (cont : ∀ (i : I), ContinuousOn (s i) K)
+  (aff :
+    ∀ (i : I), ∀ p ∈ K, ∀ q ∈ K, ∀ (t : ℝ), 0 ≤ t → t ≤ 1 → s i (GST.Minimax.mix p q t) = (1 - t) * s i p + t * s i q)
+  (range_s : ∀ (i : I), ∀ p ∈ K, 0 ≤ s i p ∧ s i p ≤ 1) (u : I → ℝ) (range_u : ∀ (i : I), 0 ≤ u i ∧ u i ≤ 1)
+  (prices : ∀ (α : I → ℝ), (∀ (i : I), 0 < α i) → ∃ q ∈ K, 0 ≤ ∑ i : I, α i * (s i q - u i)) :
+  ∃ p ∈ K, ∀ (i : I), u i ≤ s i p
+'GST.Minimax.finite_minimax_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
